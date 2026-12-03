@@ -299,12 +299,11 @@ export function validateSafeUrl(
       throw new Error(`URL points to cloud metadata endpoint: ${hostname}`);
     }
 
-    // Check if it's localhost (blocked unless allowPrivate is true)
-    if (isLocalhost(hostname)) {
-      if (!allowPrivate) {
-        throw new Error(`URL points to localhost: ${hostname}`);
-      }
-      return url;
+    // Check if it's localhost (blocked unless allowPrivate is true). The scheme is checked
+    // below either way: returning here let `allowPrivate` also carry a `file:`, `ftp:` or
+    // plain `http:` URL past the scheme rules, because the localhost branch came first.
+    if (isLocalhost(hostname) && !allowPrivate) {
+      throw new Error(`URL points to localhost: ${hostname}`);
     }
 
     // Check scheme (after localhost checks to give better error messages)

@@ -346,3 +346,20 @@ describe("Real-world URLs", () => {
     expect(result).toBe(true);
   });
 });
+
+test("should still enforce the scheme for localhost when allowPrivate is set", () => {
+  // The localhost branch returned before the scheme check, so `allowPrivate` also carried
+  // a `file:` URL and a plain `http:` one past the rules that `allowHttp` controls.
+  expect(() =>
+    validateSafeUrl("ftp://localhost/pub", { allowPrivate: true })
+  ).toThrow(/scheme/i);
+  expect(() =>
+    validateSafeUrl("http://localhost/admin", { allowPrivate: true })
+  ).toThrow(/HTTP scheme not allowed/);
+  expect(
+    validateSafeUrl("http://localhost:8000/ok", {
+      allowPrivate: true,
+      allowHttp: true,
+    })
+  ).toBe("http://localhost:8000/ok");
+});
